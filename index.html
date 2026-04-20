@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Laberinto - Evita el lodo</title>
+
+<style>
+body{
+    background:#1a1a2e;
+    color:white;
+    font-family:sans-serif;
+    text-align:center;
+}
+
+#grid{
+    display:grid;
+    grid-template-columns:repeat(6,60px);
+    gap:3px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.cell{
+    width:60px;
+    height:60px;
+    background:#16213e;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:25px;
+}
+
+/* lodo oculto */
+.mud{
+    background:#16213e;
+}
+
+/* cuando pierdes */
+.reveal{
+    background:#8B4513;
+}
+
+.start{
+    background:#1b4332;
+}
+
+.goal{
+    background:#2ecc71;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Encuentra el camino sin caer en el lodo 💀</h2>
+
+<div id="grid"></div>
+
+<div style="margin-top:20px;">
+<button onclick="move(0,-1)">↑</button>
+<button onclick="move(-1,0)">←</button>
+<button onclick="move(0,1)">↓</button>
+<button onclick="move(1,0)">→</button>
+</div>
+
+<script>
+
+const grid = document.getElementById("grid");
+
+// 0 = camino seguro
+// 1 = lodo (pierdes)
+
+const map = [
+[0,0,0,0,0,0],
+[0,1,1,0,0,0],
+[0,0,0,0,1,0],
+[1,0,0,0,0,0],
+[0,0,1,0,0,1],
+[1,0,0,0,1,0],
+[0,0,0,0,0,0],
+[1,0,0,0,0,0]
+];
+
+let player = {x:0,y:0};
+
+function draw(){
+    grid.innerHTML = "";
+
+    for(let y=0;y<map.length;y++){
+        for(let x=0;x<map[0].length;x++){
+
+            const cell = document.createElement("div");
+            cell.className = "cell";
+
+            if(x===0 && y===0){
+                cell.classList.add("start");
+                cell.innerHTML="🏠";
+            }
+
+            if(x===5 && y===7){
+                cell.classList.add("goal");
+                cell.innerHTML="🏁";
+            }
+
+            if(player.x===x && player.y===y){
+                cell.innerHTML="🕹️";
+            }
+
+            grid.appendChild(cell);
+        }
+    }
+}
+
+function move(dx,dy){
+    let nx = player.x + dx;
+    let ny = player.y + dy;
+
+    if(nx>=0 && nx<6 && ny>=0 && ny<8){
+
+        // 💀 PISA LODO → PIERDE
+        if(map[ny][nx]===1){
+            revealMap();
+            setTimeout(()=>{
+                alert("Perdiste 💀 pisaste lodo");
+                location.reload();
+            },300);
+            return;
+        }
+
+        player.x = nx;
+        player.y = ny;
+
+        // 🏆 GANA
+        if(nx===5 && ny===7){
+            setTimeout(()=>{
+                alert("GANASTE 🎉");
+            },100);
+        }
+
+        draw();
+    }
+}
+
+function revealMap(){
+    const cells = document.querySelectorAll(".cell");
+
+    cells.forEach((cell,i)=>{
+        let x = i % 6;
+        let y = Math.floor(i / 6);
+
+        if(map[y][x]===1){
+            cell.classList.add("reveal");
+        }
+    });
+}
+
+draw();
+
+</script>
+
+</body>
+</html>
